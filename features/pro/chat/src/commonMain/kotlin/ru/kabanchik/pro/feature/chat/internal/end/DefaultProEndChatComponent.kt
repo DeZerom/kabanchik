@@ -41,6 +41,10 @@ internal class DefaultProEndChatComponent(
         store.handleEvent(Event.ResolutionSelected(resolution))
     }
 
+    override fun onCommentChanged(comment: String) {
+        store.handleEvent(Event.CommentChanged(comment))
+    }
+
     override fun onEndClicked() {
         store.handleEvent(Event.EndClicked)
     }

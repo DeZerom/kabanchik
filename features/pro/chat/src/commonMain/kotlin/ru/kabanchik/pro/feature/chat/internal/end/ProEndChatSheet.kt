@@ -2,6 +2,7 @@ package ru.kabanchik.pro.feature.chat.internal.end
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -12,6 +13,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import kabanchik.features.pro.chat.generated.resources.Res
+import kabanchik.features.pro.chat.generated.resources.chat_end_comment
+import kabanchik.features.pro.chat.generated.resources.chat_end_comment_error
+import kabanchik.features.pro.chat.generated.resources.chat_end_comment_placeholder
 import kabanchik.features.pro.chat.generated.resources.chat_end_confirm
 import kabanchik.features.pro.chat.generated.resources.chat_end_status
 import kabanchik.features.pro.chat.generated.resources.chat_end_title
@@ -25,7 +29,10 @@ import ru.kabanchik.common.uiKit.widgets.CommonBottomSheet
 import ru.kabanchik.common.uiKit.widgets.CommonBottomSheetHeader
 import ru.kabanchik.common.uiKit.widgets.CommonButton
 import ru.kabanchik.common.uiKit.widgets.CommonRadioOption
+import ru.kabanchik.common.uiKit.widgets.CommonTextInput
 import ru.kabanchik.pro.feature.chat.api.end.ProEndChatComponent
+
+private val CommentFieldHeight = 104.dp
 
 @Composable
 internal fun ProEndChatSheet(component: ProEndChatComponent) {
@@ -55,6 +62,20 @@ internal fun ProEndChatSheet(component: ProEndChatComponent) {
                 )
             }
         }
+        VSpacer(16.dp)
+        RequiredLabel(text = stringResource(Res.string.chat_end_comment))
+        VSpacer(8.dp)
+        CommonTextInput(
+            value = state.comment,
+            onValueChange = component::onCommentChanged,
+            placeholder = stringResource(Res.string.chat_end_comment_placeholder),
+            isEnabled = !state.isEnding,
+            isError = state.isCommentError,
+            errorText = stringResource(Res.string.chat_end_comment_error),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(CommentFieldHeight)
+        )
         VSpacer(16.dp)
         CommonButton(
             text = stringResource(Res.string.chat_end_confirm),

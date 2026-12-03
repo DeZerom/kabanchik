@@ -37,9 +37,19 @@ fun CommonChatMessage.toState(userLogin: String): CommonUiMessage {
                 id = message.id,
                 status = CommonChatResolution.Closed.toTextResource(),
                 time = message.time.toHoursMinutes(),
+                comment = parseSessionEndComment(message.text),
             )
         }
     }
+}
+
+/**
+ * Сервер пишет системное сообщение о завершении в формате
+ * "Заявка завершена\n\n{комментарий}". У старых заявок комментария нет.
+ */
+private fun parseSessionEndComment(text: String): String? {
+    val comment = text.substringAfter(SessionEndCommentDelimiter, missingDelimiterValue = "")
+    return comment.ifBlank { null }
 }
 
 private fun CommonAttachment.toState(): CommonUiAttachment {
@@ -82,3 +92,4 @@ fun List<CommonUiMessage>.upsert(message: CommonUiMessage): List<CommonUiMessage
 }
 
 private const val ImageMimeTypePrefix = "image/"
+private const val SessionEndCommentDelimiter = "\n\n"

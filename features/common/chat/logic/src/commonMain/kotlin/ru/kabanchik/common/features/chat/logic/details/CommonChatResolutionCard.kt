@@ -20,6 +20,7 @@ import ru.kabanchik.common.tools.extensions.getValue
 import ru.kabanchik.common.uiKit.HSpacer
 import ru.kabanchik.common.uiKit.VSpacer
 import ru.kabanchik.common.uiKit.theme.KabanchikTheme
+import ru.kabanchik.common.uiKit.theme.bodyMedium
 import ru.kabanchik.common.uiKit.theme.bodyS
 import ru.kabanchik.common.uiKit.theme.cardDefault
 import ru.kabanchik.common.uiKit.theme.smallTitle
@@ -54,6 +55,14 @@ internal fun CommonChatResolutionCard(
                     color = KabanchikTheme.colors.accent,
                 )
             }
+            resolution.comment?.let { comment ->
+                VSpacer(8.dp)
+                Text(
+                    text = comment,
+                    style = KabanchikTheme.typography.bodyMedium,
+                    color = KabanchikTheme.colors.mainText,
+                )
+            }
             VSpacer(8.dp)
             Text(
                 text = resolution.time,
@@ -75,6 +84,7 @@ private fun CommonChatResolutionCardPreview() {
                     id = "resolution",
                     status = CommonChatResolution.Closed.toTextResource(),
                     time = "18:45",
+                    comment = "Столик в Авангарде подтверждён, бронь на имя Никитос на 19:00, 4 гостя.",
                 ),
                 modifier = Modifier.padding(16.dp)
             )

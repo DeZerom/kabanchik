@@ -11,6 +11,7 @@ import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withTimeoutOrNull
 import ru.kabanchik.common.chat.model.CommonChatError
 import ru.kabanchik.common.chat.model.CommonChatErrorCode
+import ru.kabanchik.common.chat.model.CommonChatResolution
 import ru.kabanchik.common.chat.model.CommonSessionStatus
 import ru.kabanchik.common.domain.chat.logic.api.CommonChatDetailsInteractor
 import ru.kabanchik.pro.domain.chat.logic.api.ExecutorOffShiftException
@@ -42,8 +43,12 @@ internal class DefaultProChatDetailsInteractor(
             .map { }
     }
 
-    override suspend fun endChat(sessionId: String) {
-        when (val result = sendEndChat(sessionId)) {
+    override suspend fun endChat(
+        sessionId: String,
+        resolution: CommonChatResolution,
+        comment: String,
+    ) {
+        when (val result = sendEndChat(sessionId, resolution, comment)) {
             EndChatResult.Closed -> Unit
             is EndChatResult.Rejected -> handleRejection(sessionId, result.error)
             // Событие могло потеряться: фактическое состояние берем из REST
@@ -51,7 +56,11 @@ internal class DefaultProChatDetailsInteractor(
         }
     }
 
-    private suspend fun sendEndChat(sessionId: String): EndChatResult {
+    private suspend fun sendEndChat(
+        sessionId: String,
+        resolution: CommonChatResolution,
+        comment: String,
+    ): EndChatResult {
         val sessions = detailsRepository.listenSession()
         val sessionEnds = detailsRepository.listenSessionEnd()
         val errors = detailsRepository.listenErrors()
@@ -68,7 +77,7 @@ internal class DefaultProChatDetailsInteractor(
                 errors.first { it.sessionId == sessionId && it.code in EndChatErrorCodes }
             }
 
-            detailsRepository.endChat(sessionId)
+            detailsRepository.endChat(sessionId, resolution, comment)
 
             val result = withTimeoutOrNull(EndChatTimeout) {
                 select {

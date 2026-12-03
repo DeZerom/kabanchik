@@ -10,6 +10,7 @@ import ru.kabanchik.common.chat.model.CommonAttachment
 import ru.kabanchik.common.chat.model.CommonChatError
 import ru.kabanchik.common.chat.model.CommonChatErrorCode
 import ru.kabanchik.common.chat.model.CommonChatMessage
+import ru.kabanchik.common.chat.model.CommonChatResolution
 import ru.kabanchik.common.chat.model.CommonMessage
 import ru.kabanchik.common.chat.model.CommonMessageType
 import ru.kabanchik.common.chat.model.CommonSessionMessage
@@ -34,9 +35,21 @@ class DefaultProChatDetailsInteractorTest {
             onEndChat = { sessionId -> emitSession(sessionId, CommonSessionStatus.Closed) }
         )
 
-        createInteractor(repository).endChat(SessionId)
+        createInteractor(repository).endChat(SessionId, CommonChatResolution.Closed, Comment)
 
         assertEquals(listOf("endChat:$SessionId"), repository.calls)
+    }
+
+    @Test
+    fun passesResolutionAndCommentToRepository() = runTest {
+        val repository = EndChatProChatDetailsRepository(
+            onEndChat = { sessionId -> emitSession(sessionId, CommonSessionStatus.Closed) }
+        )
+
+        createInteractor(repository).endChat(SessionId, CommonChatResolution.Closed, Comment)
+
+        assertEquals(CommonChatResolution.Closed, repository.endedResolution)
+        assertEquals(Comment, repository.endedComment)
     }
 
     @Test
@@ -45,7 +58,7 @@ class DefaultProChatDetailsInteractorTest {
             onEndChat = { sessionId -> emitSessionEnd(sessionId) }
         )
 
-        createInteractor(repository).endChat(SessionId)
+        createInteractor(repository).endChat(SessionId, CommonChatResolution.Closed, Comment)
 
         assertEquals(listOf("endChat:$SessionId"), repository.calls)
     }
@@ -62,7 +75,7 @@ class DefaultProChatDetailsInteractorTest {
         )
 
         val error = assertFailsWith<ProEndChatException> {
-            createInteractor(repository).endChat(SessionId)
+            createInteractor(repository).endChat(SessionId, CommonChatResolution.Closed, Comment)
         }
 
         // Ответа по своей заявке нет: по таймауту проверили состояние через REST
@@ -77,7 +90,7 @@ class DefaultProChatDetailsInteractorTest {
             onEndChat = { sessionId -> emitError(sessionId, CommonChatErrorCode.SessionEndFailed) }
         )
 
-        createInteractor(repository).endChat(SessionId)
+        createInteractor(repository).endChat(SessionId, CommonChatResolution.Closed, Comment)
 
         assertEquals(listOf("endChat:$SessionId", "getChatStatus:$SessionId"), repository.calls)
     }
@@ -90,7 +103,7 @@ class DefaultProChatDetailsInteractorTest {
         )
 
         val error = assertFailsWith<ProEndChatException> {
-            createInteractor(repository).endChat(SessionId)
+            createInteractor(repository).endChat(SessionId, CommonChatResolution.Closed, Comment)
         }
 
         assertEquals(CommonChatErrorCode.SessionEndFailed, error.code)
@@ -100,7 +113,7 @@ class DefaultProChatDetailsInteractorTest {
     fun checksStatusWhenServerDoesNotRespond() = runTest {
         val repository = EndChatProChatDetailsRepository(serverStatus = CommonSessionStatus.Closed)
 
-        createInteractor(repository).endChat(SessionId)
+        createInteractor(repository).endChat(SessionId, CommonChatResolution.Closed, Comment)
 
         assertEquals(listOf("endChat:$SessionId", "getChatStatus:$SessionId"), repository.calls)
     }
@@ -113,7 +126,8 @@ class DefaultProChatDetailsInteractorTest {
         val shiftInteractor = OnShiftInteractor()
 
         assertFailsWith<ExecutorOffShiftException> {
-            createInteractor(repository, shiftInteractor).endChat(SessionId)
+            createInteractor(repository, shiftInteractor)
+                .endChat(SessionId, CommonChatResolution.Closed, Comment)
         }
 
         assertEquals(ProShiftStatus.OffShift, shiftInteractor.shiftStatus.value)
@@ -126,7 +140,7 @@ class DefaultProChatDetailsInteractorTest {
         )
 
         val error = assertFailsWith<ProEndChatException> {
-            createInteractor(repository).endChat(SessionId)
+            createInteractor(repository).endChat(SessionId, CommonChatResolution.Closed, Comment)
         }
 
         assertEquals(CommonChatErrorCode.NotSessionExecutor, error.code)
@@ -147,6 +161,7 @@ class DefaultProChatDetailsInteractorTest {
     private companion object {
         const val SessionId = "session-1"
         const val OtherSessionId = "session-2"
+        const val Comment = "Заказ доставлен."
     }
 }
 
@@ -158,6 +173,8 @@ private class EndChatProChatDetailsRepository(
     private val onEndChat: suspend EndChatProChatDetailsRepository.(String) -> Unit = {},
 ) : ProChatDetailsRepository {
     val calls = mutableListOf<String>()
+    var endedResolution: CommonChatResolution? = null
+    var endedComment: String? = null
     private val sessions = MutableSharedFlow<CommonSessionMessage>(extraBufferCapacity = 64)
     private val sessionEnds = MutableSharedFlow<CommonMessage>(extraBufferCapacity = 64)
     private val errors = MutableSharedFlow<CommonChatError>(extraBufferCapacity = 64)
@@ -183,8 +200,14 @@ private class EndChatProChatDetailsRepository(
         errors.emit(CommonChatError(code = code, content = "", sessionId = sessionId))
     }
 
-    override suspend fun endChat(sessionId: String) {
+    override suspend fun endChat(
+        sessionId: String,
+        resolution: CommonChatResolution,
+        comment: String,
+    ) {
         calls += "endChat:$sessionId"
+        endedResolution = resolution
+        endedComment = comment
         onEndChat(sessionId)
     }
 

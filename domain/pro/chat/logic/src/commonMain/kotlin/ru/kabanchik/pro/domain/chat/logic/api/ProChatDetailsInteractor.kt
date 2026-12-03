@@ -3,6 +3,7 @@ package ru.kabanchik.pro.domain.chat.logic.api
 import kotlinx.coroutines.flow.Flow
 import ru.kabanchik.common.chat.model.CommonAttachment
 import ru.kabanchik.common.chat.model.CommonChatMessage
+import ru.kabanchik.common.chat.model.CommonChatResolution
 import ru.kabanchik.common.chat.model.CommonSessionStatus
 import ru.kabanchik.common.files.api.ReadableFile
 
@@ -35,7 +36,11 @@ interface ProChatDetailsInteractor {
      * Бросает [ExecutorOffShiftException], если оператор вне смены,
      * и [ProEndChatException], если завершить не удалось.
      */
-    suspend fun endChat(sessionId: String)
+    suspend fun endChat(
+        sessionId: String,
+        resolution: CommonChatResolution,
+        comment: String,
+    )
 
     /**
      * Эмитит, когда чат поставили на паузу и сняли с оператора.

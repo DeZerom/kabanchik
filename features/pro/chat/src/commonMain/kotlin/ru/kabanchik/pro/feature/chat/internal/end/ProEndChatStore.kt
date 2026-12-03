@@ -27,6 +27,7 @@ internal class ProEndChatStore(
     override fun handleEvent(event: Event) {
         when (event) {
             is Event.ResolutionSelected -> selectResolution(event)
+            is Event.CommentChanged -> changeComment(event)
             Event.EndClicked -> endChat()
         }
     }
@@ -36,14 +37,29 @@ internal class ProEndChatStore(
         reduceState { copy(selectedResolution = event.resolution) }
     }
 
+    private fun changeComment(event: Event.CommentChanged) {
+        if (currentState.isEnding) return
+        reduceState { copy(comment = event.comment, isCommentError = false) }
+    }
+
     private fun endChat() {
         if (currentState.isEnding) return
+
+        // Сервер отклоняет пустой комментарий: показываем ошибку поля до отправки
+        val comment = currentState.comment.trim()
+        if (comment.isEmpty()) {
+            reduceState { copy(isCommentError = true) }
+            return
+        }
 
         reduceState { copy(isEnding = true) }
         coroutineScope.launch {
             try {
-                // Выбранный итог не передается: сервер пока принимает только sessionId
-                chatDetailsInteractor.endChat(sessionId)
+                chatDetailsInteractor.endChat(
+                    sessionId = sessionId,
+                    resolution = currentState.selectedResolution,
+                    comment = comment,
+                )
                 pushSideEffect(SideEffect.Finished)
             } catch (e: CancellationException) {
                 throw e

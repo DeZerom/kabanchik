@@ -7,4 +7,8 @@ import kotlinx.serialization.Serializable
 data class CommonApiEndChat(
     @SerialName("sessionId")
     val sessionId: String,
+    @SerialName("status")
+    val status: CommonApiSessionStatus,
+    @SerialName("comment")
+    val comment: String,
 )

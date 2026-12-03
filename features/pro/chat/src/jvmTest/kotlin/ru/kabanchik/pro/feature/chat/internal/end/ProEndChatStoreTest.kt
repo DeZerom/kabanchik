@@ -38,21 +38,84 @@ class ProEndChatStoreTest {
 
         assertEquals(listOf(CommonChatResolution.Closed), store.currentState.resolutions)
         assertEquals(CommonChatResolution.Closed, store.currentState.selectedResolution)
+        assertEquals("", store.currentState.comment)
+        assertFalse(store.currentState.isCommentError)
         assertFalse(store.currentState.isEnding)
         store.onDestroy()
     }
 
     @Test
-    fun endsChatAndFinishes() = runStoreTest {
+    fun endsChatWithCommentAndFinishes() = runStoreTest {
+        val interactor = FakeProChatDetailsInteractor(upload = { error("Not used") })
+        val store = createStore(interactor)
+
+        store.handleEvent(Event.CommentChanged("Заказ доставлен."))
+        store.handleEvent(Event.EndClicked)
+        advanceUntilIdle()
+
+        assertEquals(SessionId, interactor.endedSessionId)
+        assertEquals(CommonChatResolution.Closed, interactor.endedResolution)
+        assertEquals("Заказ доставлен.", interactor.endedComment)
+        assertIs<SideEffect.Finished>(store.sideEffect.first())
+        assertFalse(store.currentState.isEnding)
+        store.onDestroy()
+    }
+
+    @Test
+    fun trimsCommentBeforeSending() = runStoreTest {
+        val interactor = FakeProChatDetailsInteractor(upload = { error("Not used") })
+        val store = createStore(interactor)
+
+        store.handleEvent(Event.CommentChanged("  Готово  "))
+        store.handleEvent(Event.EndClicked)
+        advanceUntilIdle()
+
+        assertEquals("Готово", interactor.endedComment)
+        store.onDestroy()
+    }
+
+    @Test
+    fun showsCommentErrorWithoutRequestWhenCommentIsEmpty() = runStoreTest {
         val interactor = FakeProChatDetailsInteractor(upload = { error("Not used") })
         val store = createStore(interactor)
 
         store.handleEvent(Event.EndClicked)
         advanceUntilIdle()
 
-        assertEquals(SessionId, interactor.endedSessionId)
-        assertIs<SideEffect.Finished>(store.sideEffect.first())
+        assertTrue(store.currentState.isCommentError)
+        assertNull(interactor.endedSessionId)
         assertFalse(store.currentState.isEnding)
+        store.onDestroy()
+    }
+
+    @Test
+    fun showsCommentErrorWhenCommentIsBlank() = runStoreTest {
+        val interactor = FakeProChatDetailsInteractor(upload = { error("Not used") })
+        val store = createStore(interactor)
+
+        store.handleEvent(Event.CommentChanged("   "))
+        store.handleEvent(Event.EndClicked)
+        advanceUntilIdle()
+
+        assertTrue(store.currentState.isCommentError)
+        assertNull(interactor.endedSessionId)
+        store.onDestroy()
+    }
+
+    @Test
+    fun clearsCommentErrorOnInput() = runStoreTest {
+        val interactor = FakeProChatDetailsInteractor(upload = { error("Not used") })
+        val store = createStore(interactor)
+
+        store.handleEvent(Event.EndClicked)
+        advanceUntilIdle()
+        assertTrue(store.currentState.isCommentError)
+
+        store.handleEvent(Event.CommentChanged("Готово"))
+        advanceUntilIdle()
+
+        assertFalse(store.currentState.isCommentError)
+        assertEquals("Готово", store.currentState.comment)
         store.onDestroy()
     }
 
@@ -70,6 +133,7 @@ class ProEndChatStoreTest {
             )
         )
 
+        store.handleEvent(Event.CommentChanged("Готово"))
         store.handleEvent(Event.EndClicked)
         runCurrent()
         store.handleEvent(Event.EndClicked)
@@ -91,12 +155,12 @@ class ProEndChatStoreTest {
         )
         val store = createStore(interactor)
 
+        store.handleEvent(Event.CommentChanged("Готово"))
         store.handleEvent(Event.EndClicked)
         advanceUntilIdle()
 
         val effect = assertIs<SideEffect.Error>(store.sideEffect.first())
         assertEquals(Res.string.chat_end_error, (effect.text as TextResource.Id).value)
-        assertNull(interactor.endedSessionId)
         assertFalse(store.currentState.isEnding)
         store.onDestroy()
     }
@@ -110,6 +174,7 @@ class ProEndChatStoreTest {
             )
         )
 
+        store.handleEvent(Event.CommentChanged("Готово"))
         store.handleEvent(Event.EndClicked)
         advanceUntilIdle()
 

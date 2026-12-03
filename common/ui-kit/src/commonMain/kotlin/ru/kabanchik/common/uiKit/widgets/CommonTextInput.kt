@@ -26,7 +26,10 @@ fun CommonTextInput(
     singleLine: Boolean = false,
     trailingIcon: (@Composable () -> Unit)? = null,
     shape: Shape = RoundedCornerShape(12.dp),
-    placeholder: String? = null
+    placeholder: String? = null,
+    isEnabled: Boolean = true,
+    isError: Boolean = false,
+    errorText: String? = null,
 ) {
     OutlinedTextField(
         value = value,
@@ -49,9 +52,19 @@ fun CommonTextInput(
             focusedContainerColor = KabanchikTheme.colors.background,
             unfocusedContainerColor = KabanchikTheme.colors.background
         ),
+        supportingText = {
+            if (isError && errorText != null) {
+                Text(
+                    text = errorText,
+                    color = KabanchikTheme.colors.error,
+                )
+            }
+        },
         trailingIcon = trailingIcon,
         visualTransformation = visualTransformation,
         singleLine = singleLine,
+        enabled = isEnabled,
+        isError = isError,
         modifier = modifier
     )
 }
@@ -75,6 +88,20 @@ private fun CommonTextInputWithTextPreview() {
         CommonTextInput(
             value = "Qwe",
             label = "Подсказка",
+            onValueChange = {}
+        )
+    }
+}
+
+@Composable
+@Preview
+private fun CommonTextInputWithErrorPreview() {
+    KabanchikTheme {
+        CommonTextInput(
+            value = "",
+            placeholder = "Что сделано по заявке",
+            isError = true,
+            errorText = "Заполните комментарий",
             onValueChange = {}
         )
     }

@@ -3,6 +3,7 @@ package ru.kabanchik.common.network.internal.api.chat
 import kotlinx.serialization.json.Json
 import ru.kabanchik.common.data.chatDetails.model.CommonApiChatDetails
 import ru.kabanchik.common.data.chatDetails.model.CommonApiChatSummary
+import ru.kabanchik.common.data.chatDetails.model.CommonApiEndChat
 import ru.kabanchik.common.data.chatDetails.model.CommonApiSessionStatus
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -10,6 +11,23 @@ import kotlin.test.assertNull
 
 class ChatEndModelsSerializationTest {
     private val json = Json { ignoreUnknownKeys = true }
+
+    @Test
+    fun writesEndChatRequest() {
+        val result = json.encodeToString(
+            CommonApiEndChat.serializer(),
+            CommonApiEndChat(
+                sessionId = "550e8400",
+                status = CommonApiSessionStatus.Closed,
+                comment = "Заказ доставлен.",
+            )
+        )
+
+        assertEquals(
+            """{"sessionId":"550e8400","status":"CLOSED","comment":"Заказ доставлен."}""",
+            result
+        )
+    }
 
     @Test
     fun readsClosedChatSummary() {

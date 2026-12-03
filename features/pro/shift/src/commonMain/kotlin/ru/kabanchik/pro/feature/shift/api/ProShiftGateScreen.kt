@@ -114,6 +114,8 @@ private fun ProShiftGateContent(
                 text = stringResource(Res.string.shift_gate_start),
                 onClick = onStartShiftClick,
                 isLoading = isStartInProgress,
+                backgroundColor = KabanchikTheme.colors.accent,
+                textColor = KabanchikTheme.colors.mainText,
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -121,6 +123,8 @@ private fun ProShiftGateContent(
             text = stringResource(Res.string.shift_gate_logout),
             onClick = onLogoutClick,
             isEnabled = !isStartInProgress,
+            backgroundColor = KabanchikTheme.colors.interactive,
+            textColor = KabanchikTheme.colors.mainTextInverted,
             modifier = Modifier.fillMaxWidth()
         )
     }

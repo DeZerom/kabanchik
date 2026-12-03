@@ -154,8 +154,7 @@ internal class DefaultMessagesStompSource(
         }
     }
 
-    override suspend fun endChat(sessionId: String) {
-        val message = CommonApiEndChat(sessionId)
+    override suspend fun endChat(message: CommonApiEndChat) {
         loggerD("End chat: /app/chat.end. Body: $message")
         withSession {
             it.convertAndSend(

@@ -1,6 +1,7 @@
 package ru.kabanchik.pro.data.chat.logic.api
 
 import kotlinx.coroutines.flow.Flow
+import ru.kabanchik.common.data.chatDetails.model.CommonApiEndChat
 import ru.kabanchik.common.data.chatDetails.model.CommonApiErrorMessage
 import ru.kabanchik.common.data.chatDetails.model.CommonApiMessage
 import ru.kabanchik.common.data.chatDetails.model.CommonApiReconnectMessage
@@ -15,7 +16,7 @@ interface ProMessagesStompSource {
     suspend fun register()
     suspend fun acceptChat(message: ProApiAcceptChat)
     suspend fun reconnect(message: CommonApiReconnectMessage)
-    suspend fun endChat(sessionId: String)
+    suspend fun endChat(message: CommonApiEndChat)
     suspend fun send(message: CommonApiSendMessage)
     suspend fun listenSystem(): Flow<CommonApiSystemMessage>
     suspend fun listenErrors(): Flow<CommonApiErrorMessage>

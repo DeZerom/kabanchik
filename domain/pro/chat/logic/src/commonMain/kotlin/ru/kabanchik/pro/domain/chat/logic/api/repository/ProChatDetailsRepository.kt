@@ -1,9 +1,12 @@
 package ru.kabanchik.pro.domain.chat.logic.api.repository
 
 import kotlinx.coroutines.flow.Flow
-import ru.kabanchik.common.chat.model.CommonMessage
 import ru.kabanchik.common.chat.model.CommonAttachment
+import ru.kabanchik.common.chat.model.CommonChatError
+import ru.kabanchik.common.chat.model.CommonChatResolution
+import ru.kabanchik.common.chat.model.CommonMessage
 import ru.kabanchik.common.chat.model.CommonSessionMessage
+import ru.kabanchik.common.chat.model.CommonSessionStatus
 import ru.kabanchik.common.files.api.ReadableFile
 
 interface ProChatDetailsRepository {
@@ -24,6 +27,12 @@ interface ProChatDetailsRepository {
         attachmentIds: List<String>,
     )
     suspend fun listenMessages(): Flow<CommonMessage>
-    suspend fun endChat(sessionId: String)
+    suspend fun endChat(
+        sessionId: String,
+        resolution: CommonChatResolution,
+        comment: String,
+    )
     suspend fun listenSessionEnd(): Flow<CommonMessage>
+    suspend fun listenErrors(): Flow<CommonChatError>
+    suspend fun getChatStatus(sessionId: String): CommonSessionStatus
 }

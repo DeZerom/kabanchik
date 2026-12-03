@@ -3,6 +3,9 @@ package ru.kabanchik.pro.feature.auth.api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import kabanchik.features.pro.auth.generated.resources.Res
+import kabanchik.features.pro.auth.generated.resources.app_icon_pro
+import org.jetbrains.compose.resources.painterResource
 import ru.kabanchik.common.feature.auth.api.CommonAuthContent
 import ru.kabanchik.common.scaffold.toolbar.CommonToolbarModel
 import ru.kabanchik.common.screenSize.PartFillingScreen
@@ -22,6 +25,7 @@ fun ProAuthScreen(component: ProAuthComponent) {
             isLoading = state.isLoading,
             isAuthorizing = true,
             isRegistrationAvailable = false,
+            imagePainter = painterResource(Res.drawable.app_icon_pro),
             onAuthorizeClicked = component::onAuthorizeClicked,
             onLoginChange = component::onLoginChanged,
             onPasswordChange = component::onPasswordChanged,
